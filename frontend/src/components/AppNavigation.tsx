@@ -1,423 +1,108 @@
-"use client";
 
+"use client";
 
 import {
     useEffect,
     useState
 } from "react";
 
-
 import {
     usePathname
 } from "next/navigation";
 
-
 import Navbar from "@/components/Navbar";
-
-
 import BloodDonationNavbar from "@/components/BloodDonationNavbar";
-
-
 import ReliefNavbar from "@/components/ReliefNavbar";
-
-
 import FundraisingNavbar from "@/components/FundraisingNavbar";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
+export default function AppNavigation() {
+    const pathname = usePathname();
 
+    const [loggedIn, setLoggedIn] = useState(false);
+    const [checkingAuth, setCheckingAuth] = useState(true);
 
+    useEffect(() => {
+        function checkAuth() {
+            const savedUser = localStorage.getItem("user");
+            const token = localStorage.getItem("token");
 
-
-export default function AppNavigation(){
-
-
-    const pathname =
-        usePathname();
-
-
-    const [loggedIn,setLoggedIn] =
-        useState(false);
-
-
-    const [checkingAuth,setCheckingAuth] =
-        useState(true);
-
-
-
-
-
-    useEffect(()=>{
-
-
-        function checkAuth(){
-
-
-            const savedUser =
-                localStorage.getItem(
-                    "user"
-                );
-
-
-            const token =
-                localStorage.getItem(
-                    "token"
-                );
-
-
-            if(
-                !savedUser
-                ||
-                !token
-            ){
-
-
-                setLoggedIn(
-                    false
-                );
-
-
-                setCheckingAuth(
-                    false
-                );
-
-
+            if (!savedUser || !token) {
+                setLoggedIn(false);
+                setCheckingAuth(false);
                 return;
-
-
             }
 
+            try {
+                const user = JSON.parse(savedUser);
 
-
-
-
-            try{
-
-
-                const user =
-                    JSON.parse(
-                        savedUser
-                    );
-
-
-                if(
-                    user
-                    &&
-                    user.id
-                    &&
-                    user.email
-                ){
-
-
-                    setLoggedIn(
-                        true
-                    );
-
-
+                if (user && user.id && user.email) {
+                    setLoggedIn(true);
+                } else {
+                    setLoggedIn(false);
                 }
-                else{
-
-
-                    setLoggedIn(
-                        false
-                    );
-
-
-                }
-
-
-            }
-            catch(error){
-
-
-                console.log(
-                    "Invalid navigation session:",
-                    error
-                );
-
-
-                setLoggedIn(
-                    false
-                );
-
-
+            } catch (error) {
+                console.log("Invalid navigation session:", error);
+                setLoggedIn(false);
             }
 
-
-
-
-
-            setCheckingAuth(
-                false
-            );
-
-
+            setCheckingAuth(false);
         }
-
-
-
-
 
         checkAuth();
 
+        window.addEventListener("storage", checkAuth);
 
-
-
-
-        window.addEventListener(
-
-            "storage",
-
-            checkAuth
-
-        );
-
-
-
-
-
-        return ()=>{
-
-
-            window.removeEventListener(
-
-                "storage",
-
-                checkAuth
-
-            );
-
-
+        return () => {
+            window.removeEventListener("storage", checkAuth);
         };
+    }, [pathname]);
 
-
-    },[pathname]);
-
-
-
-
-
-
-
-
-
-    function showBloodNavbar(){
-
-
+    function showBloodNavbar() {
         return (
-
-            pathname.startsWith(
-                "/blood-donation"
-            )
-
-            ||
-
-            pathname.startsWith(
-                "/my-requests"
-            )
-
-            ||
-
-            pathname.startsWith(
-                "/my-donations"
-            )
-
-            ||
-
-            pathname.startsWith(
-                "/donation-history"
-            )
-
-            ||
-
-            pathname.startsWith(
-                "/donors"
-            )
-
+            pathname.startsWith("/blood-donation") ||
+            pathname.startsWith("/my-requests") ||
+            pathname.startsWith("/my-donations") ||
+            pathname.startsWith("/donation-history") ||
+            pathname.startsWith("/donors")
         );
-
-
     }
 
-
-
-
-
-
-
-
-
-    function showReliefNavbar(){
-
-
+    function showReliefNavbar() {
         return (
-
-            pathname.startsWith(
-                "/rescue"
-            )
-
-            ||
-
-            pathname.startsWith(
-                "/my-relief-posts"
-            )
-
-            ||
-
-            pathname.startsWith(
-                "/pickup-requests"
-            )
-
+            pathname.startsWith("/rescue") ||
+            pathname.startsWith("/my-relief-posts") ||
+            pathname.startsWith("/pickup-requests")
         );
-
-
     }
 
+    function showFundraisingNavbar() {
+        return pathname.startsWith("/fundraising");
+    }
 
-
-
-
-
-
-
-
-    function showFundraisingNavbar(){
-
-
+    if (checkingAuth || !loggedIn) {
         return (
-
-            pathname.startsWith(
-                "/fundraising"
-            )
-
+            <div className="fixed right-4 top-4 z-[120]">
+                <LanguageSwitcher />
+            </div>
         );
-
-
     }
 
-
-
-
-
-
-
-
-
-    if(checkingAuth){
-
-
-        return null;
-
-
-    }
-
-
-
-
-
-
-
-
-
-    /*
-     * Logged-out users should not see
-     * any global or module navigation.
-     */
-
-    if(!loggedIn){
-
-
-        return null;
-
-
-    }
-
-
-
-
-
-
-
-
-
-    return(
-
-
+    return (
         <>
+            <div className="relative z-[110]">
+                <Navbar />
 
+                <div className="absolute right-20 top-5 z-[120] lg:right-64">
+                    <LanguageSwitcher />
+                </div>
+            </div>
 
+            {showBloodNavbar() && <BloodDonationNavbar />}
 
-            {/* Global Navbar */}
+            {showReliefNavbar() && <ReliefNavbar />}
 
-            <Navbar />
-
-
-
-
-
-
-
-
-            {/* Blood Module Navbar */}
-
-            {
-
-                showBloodNavbar()
-
-                &&
-
-                <BloodDonationNavbar />
-
-            }
-
-
-
-
-
-
-
-
-
-            {/* Relief Module Navbar */}
-
-            {
-
-                showReliefNavbar()
-
-                &&
-
-                <ReliefNavbar />
-
-            }
-
-
-
-
-
-
-
-
-
-            {/* Fundraising Module Navbar */}
-
-            {
-
-                showFundraisingNavbar()
-
-                &&
-
-                <FundraisingNavbar />
-
-            }
-
-
-
-
-
-
-
+            {showFundraisingNavbar() && <FundraisingNavbar />}
         </>
-
-
     );
-
-
 }
